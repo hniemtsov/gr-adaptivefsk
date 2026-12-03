@@ -1,52 +1,106 @@
 options:
   parameters:
-    id: adaptive_fsk_passthrough
-    title: Adaptive FSK Pass-Through
+    alias: ''
+    author: null
+    catch_exceptions: 'True'
+    comment: ''
+    copyright: null
     description: Send five known float samples through the Adaptive FSK Detector.
+    gen_linking: dynamic
     generate_options: no_gui
+    generator_class_name: PythonNoGuiGenerator
+    generator_module: gnuradio.grc.workflows.python_nogui
+    hier_block_src_path: null
+    id: adaptive_fsk_passthrough
+    max_nouts: '0'
     output_language: python
+    realtime_scheduling: ''
+    run_command: '{python} -u {filename}'
     run_options: run
+    thread_safe_setters: ''
+    title: Adaptive FSK Pass-Through
   states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
     coordinate: [16, 16]
+    rotation: 0
     state: enabled
 
 blocks:
-- name: samples
-  id: blocks_vector_source_x
-  parameters:
-    type: float
-    vector: '[0.0, 1.5, -2.25, 3.125, -0.5]'
-    repeat: 'False'
-  states:
-    coordinate: [16, 128]
-    state: enabled
 - name: detector
   id: adaptivefsk_adaptive_fsk_ff
-  parameters: {}
-  states:
-    coordinate: [232, 144]
-    state: enabled
-- name: received
-  id: blocks_vector_sink_x
   parameters:
-    type: float
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
   states:
-    coordinate: [480, 144]
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [264, 216.0]
+    rotation: 0
     state: enabled
 - name: print_samples
   id: snippet
   parameters:
+    alias: ''
+    code: 'print("Output samples =", tuple(self.received.data()))
+
+      '
+    comment: ''
+    priority: '0'
     section: main_after_stop
-    code: |
-      print("Output samples =", tuple(self.received.data()))
   states:
-    coordinate: [480, 248]
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [528, 232.0]
+    rotation: 0
+    state: enabled
+- name: received
+  id: blocks_vector_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    reserve_items: '1024'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [536, 144.0]
+    rotation: 0
+    state: enabled
+- name: samples
+  id: blocks_vector_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    repeat: 'False'
+    tags: '[]'
+    type: float
+    vector: '[0.0, 1.5, -2.25, 3.125, -0.5]'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [32, 224.0]
+    rotation: 0
     state: enabled
 
 connections:
-- [samples, '0', detector, '0']
 - [detector, '0', received, '0']
+- [samples, '0', detector, '0']
 
 metadata:
   file_format: 1
-  grc_version: '3.11.0.0'
+  grc_version: v3.11.0.0git-1181-g5358e35e
