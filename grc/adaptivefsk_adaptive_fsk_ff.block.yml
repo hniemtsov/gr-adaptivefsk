@@ -1,0 +1,22 @@
+id: adaptivefsk_adaptive_fsk_ff
+label: Adaptive FSK Detector
+category: '[Adaptive FSK]'
+flags: [python]
+
+templates:
+  imports: from gnuradio import adaptivefsk
+  make: adaptivefsk.adaptive_fsk_ff()
+
+inputs:
+- domain: stream
+  dtype: float
+
+outputs:
+- domain: stream
+  dtype: float
+
+documentation: |
+  Copies each float sample to the output. This milestone provides the stream
+  interface for a future adaptive FSK detector.
+
+file_format: 1

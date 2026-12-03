@@ -1,0 +1,7 @@
+Adaptive FSK is an out-of-tree module for GNU Radio.
+
+In Python, import it with:
+
+    from gnuradio import adaptivefsk
+
+See the root README.md for build and usage instructions.

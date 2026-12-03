@@ -1,0 +1,52 @@
+options:
+  parameters:
+    id: adaptive_fsk_passthrough
+    title: Adaptive FSK Pass-Through
+    description: Send five known float samples through the Adaptive FSK Detector.
+    generate_options: no_gui
+    output_language: python
+    run_options: run
+  states:
+    coordinate: [16, 16]
+    state: enabled
+
+blocks:
+- name: samples
+  id: blocks_vector_source_x
+  parameters:
+    type: float
+    vector: '[0.0, 1.5, -2.25, 3.125, -0.5]'
+    repeat: 'False'
+  states:
+    coordinate: [16, 128]
+    state: enabled
+- name: detector
+  id: adaptivefsk_adaptive_fsk_ff
+  parameters: {}
+  states:
+    coordinate: [232, 144]
+    state: enabled
+- name: received
+  id: blocks_vector_sink_x
+  parameters:
+    type: float
+  states:
+    coordinate: [480, 144]
+    state: enabled
+- name: print_samples
+  id: snippet
+  parameters:
+    section: main_after_stop
+    code: |
+      print("Output samples =", tuple(self.received.data()))
+  states:
+    coordinate: [480, 248]
+    state: enabled
+
+connections:
+- [samples, '0', detector, '0']
+- [detector, '0', received, '0']
+
+metadata:
+  file_format: 1
+  grc_version: '3.11.0.0'

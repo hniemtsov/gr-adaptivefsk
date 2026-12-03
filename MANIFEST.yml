@@ -1,0 +1,14 @@
+title: Adaptive FSK
+version: 1.0
+brief: Adaptive FSK blocks for GNU Radio
+tags:
+  - sdr
+  - fsk
+copyright_owner:
+  - Adaptive FSK contributors
+license: GPL-3.0-or-later
+gr_supported_version:
+  - '3.11'
+description: |-
+  Provides a synchronous float pass-through block for an adaptive FSK detector.
+file_format: 1

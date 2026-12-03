@@ -1,0 +1,13 @@
+/build/
+/build-*/
+/cmake-build-*/
+/CMakeCache.txt
+/CMakeFiles/
+/CTestTestfile.cmake
+/cmake_install.cmake
+/install_manifest.txt
+/Testing/
+__pycache__/
+*.py[cod]
+/examples/adaptive_fsk_passthrough.py
+/.codex/
