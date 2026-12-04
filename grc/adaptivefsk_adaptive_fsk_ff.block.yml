@@ -12,6 +12,7 @@ parameters:
   label: Transition matrix (previous row, current column)
   dtype: raw
   default: '[[89/90, 1/180, 1/180], [1/180, 89/90, 1/180], [1/180, 1/180, 89/90]]'
+  hide: part
 - id: noise_std
   label: Observation noise standard deviation
   dtype: float
