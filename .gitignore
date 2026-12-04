@@ -10,4 +10,6 @@
 __pycache__/
 *.py[cod]
 /examples/adaptive_fsk_passthrough.py
+/examples/adaptive_fsk_detector_example.py
+/examples/adaptive_fsk_detector_example_scenario.py
 /.codex/

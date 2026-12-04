@@ -10,5 +10,5 @@ license: GPL-3.0-or-later
 gr_supported_version:
   - '3.11'
 description: |-
-  Provides a synchronous float pass-through block for an adaptive FSK detector.
+  Detects two FSK tones and silence and estimates the filtered signal and tone frequencies.
 file_format: 1

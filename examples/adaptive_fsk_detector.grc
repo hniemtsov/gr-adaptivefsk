@@ -1,0 +1,169 @@
+options:
+  parameters:
+    description: Estimate two FSK tones and silence from a reproducible noisy signal.
+    generate_options: qt_gui
+    id: adaptive_fsk_detector_example
+    output_language: python
+    title: Adaptive FSK Detector
+    window_size: (1200,800)
+  states:
+    coordinate: [16, 16]
+    state: enabled
+
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    value: '10000'
+  states:
+    coordinate: [232, 16]
+    state: enabled
+- name: noise_std
+  id: variable
+  parameters:
+    value: '0.10'
+  states:
+    coordinate: [344, 16]
+    state: enabled
+- name: scenario
+  id: epy_module
+  parameters:
+    source_code: |
+      import numpy as np
+
+
+      def samples(sample_rate, noise_std):
+          """Generate the reference near90 two-tone and silence scenario."""
+          rng = np.random.default_rng(20261128)
+          tones = (1200.0, 2600.0)
+          parts = []
+          previous = None
+          for segment in range(24):
+              mode = segment if segment < 3 else int(
+                  rng.choice([candidate for candidate in range(3) if candidate != previous])
+              )
+              length = int(rng.integers(75, 106))
+              if mode < 2:
+                  phase = rng.uniform(0, 2 * np.pi)
+                  omega = 2 * np.pi * tones[mode] / sample_rate
+                  parts.append(np.cos(phase + omega * np.arange(length)))
+              else:
+                  parts.append(np.zeros(length))
+              previous = mode
+
+          clean = np.concatenate(parts)
+          random_noise = np.random.default_rng(20261129).standard_normal(len(clean))
+          return (clean + noise_std * random_noise).astype(np.float32).tolist()
+  states:
+    coordinate: [464, 16]
+    state: enabled
+- name: observed_source
+  id: blocks_vector_source_x
+  parameters:
+    type: float
+    vector: scenario.samples(samp_rate, noise_std)
+    repeat: 'True'
+  states:
+    coordinate: [16, 208]
+    state: enabled
+- name: throttle
+  id: blocks_throttle2
+  parameters:
+    type: float
+    samples_per_second: samp_rate
+  states:
+    coordinate: [224, 216]
+    state: enabled
+- name: detector
+  id: adaptivefsk_adaptive_fsk_ff
+  parameters:
+    sample_rate: samp_rate
+    noise_std: noise_std
+    grid_points: '33'
+  states:
+    coordinate: [416, 176]
+    state: enabled
+- name: signal
+  id: qtgui_time_sink_x
+  parameters:
+    type: float
+    name: Observed and filtered signals
+    srate: samp_rate
+    size: '1024'
+    nconnections: '2'
+    gui_hint: 0,0,1,1
+    label1: Observed signal
+    label2: Filtered signal
+    ymin: '-1.5'
+    ymax: '1.5'
+  states:
+    coordinate: [736, 112]
+    state: enabled
+- name: posterior
+  id: qtgui_time_sink_x
+  parameters:
+    type: float
+    name: Posterior mode probabilities
+    srate: samp_rate
+    size: '1024'
+    nconnections: '3'
+    gui_hint: 0,1,1,1
+    label1: Tone 1 (bit 1)
+    label2: Tone 2 (bit 0)
+    label3: Silence
+    ylabel: Probability
+    ymin: '-0.05'
+    ymax: '1.05'
+  states:
+    coordinate: [736, 224]
+    state: enabled
+- name: state_level
+  id: qtgui_time_sink_x
+  parameters:
+    type: float
+    name: Detected state
+    srate: samp_rate
+    size: '1024'
+    nconnections: '1'
+    gui_hint: 1,0,1,1
+    label1: Bit 1 (+1), silence (0), bit 0 (-1)
+    ylabel: State level
+    ymin: '-1.2'
+    ymax: '1.2'
+  states:
+    coordinate: [736, 344]
+    state: enabled
+- name: frequency
+  id: qtgui_time_sink_x
+  parameters:
+    type: float
+    name: Estimated tone frequencies
+    srate: samp_rate
+    size: '1024'
+    nconnections: '2'
+    gui_hint: 1,1,1,1
+    label1: Tone 1 f1
+    label2: Tone 2 f2
+    ylabel: Frequency
+    yunit: Hz
+    ymin: '0'
+    ymax: '4000'
+  states:
+    coordinate: [736, 456]
+    state: enabled
+
+connections:
+- [observed_source, '0', throttle, '0']
+- [throttle, '0', detector, '0']
+- [detector, '7', signal, '0']
+- [detector, '0', signal, '1']
+- [detector, '1', posterior, '0']
+- [detector, '2', posterior, '1']
+- [detector, '3', posterior, '2']
+- [detector, '4', state_level, '0']
+- [detector, '5', frequency, '0']
+- [detector, '6', frequency, '1']
+
+metadata:
+  file_format: 1
+  grc_version: v3.11.0.0git-1181-g5358e35e

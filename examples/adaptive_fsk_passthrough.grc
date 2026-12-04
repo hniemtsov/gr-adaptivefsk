@@ -5,7 +5,7 @@ options:
     catch_exceptions: 'True'
     comment: ''
     copyright: null
-    description: Send five known float samples through the Adaptive FSK Detector.
+    description: Check that the detector's observed output reproduces five input samples.
     gen_linking: dynamic
     generate_options: no_gui
     generator_class_name: PythonNoGuiGenerator
@@ -18,7 +18,7 @@ options:
     run_command: '{python} -u {filename}'
     run_options: run
     thread_safe_setters: ''
-    title: Adaptive FSK Pass-Through
+    title: Adaptive FSK Observed Signal Check
   states:
     bus_sink: false
     bus_source: false
@@ -96,9 +96,24 @@ blocks:
     coordinate: [32, 224.0]
     rotation: 0
     state: enabled
+- name: unused_estimates
+  id: blocks_null_sink
+  parameters:
+    type: float
+    num_inputs: '7'
+  states:
+    coordinate: [536, 340]
+    state: enabled
 
 connections:
-- [detector, '0', received, '0']
+- [detector, '7', received, '0']
+- [detector, '0', unused_estimates, '0']
+- [detector, '1', unused_estimates, '1']
+- [detector, '2', unused_estimates, '2']
+- [detector, '3', unused_estimates, '3']
+- [detector, '4', unused_estimates, '4']
+- [detector, '5', unused_estimates, '5']
+- [detector, '6', unused_estimates, '6']
 - [samples, '0', detector, '0']
 
 metadata:

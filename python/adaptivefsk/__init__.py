@@ -6,4 +6,4 @@
 
 """Adaptive FSK blocks for GNU Radio."""
 
-from .adaptivefsk_python import adaptive_fsk_ff
+from .adaptivefsk_python import adaptive_fsk_detector, adaptive_fsk_ff, detector_config

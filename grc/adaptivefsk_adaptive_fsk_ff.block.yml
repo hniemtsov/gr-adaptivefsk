@@ -3,20 +3,103 @@ label: Adaptive FSK Detector
 category: '[Adaptive FSK]'
 flags: [python]
 
+parameters:
+- id: sample_rate
+  label: Sample rate (samples/s)
+  dtype: float
+  default: '10000'
+- id: transition_matrix
+  label: Transition matrix (previous row, current column)
+  dtype: raw
+  default: '[[89/90, 1/180, 1/180], [1/180, 89/90, 1/180], [1/180, 1/180, 89/90]]'
+- id: noise_std
+  label: Observation noise standard deviation
+  dtype: float
+  default: '0.10'
+- id: initial_f1
+  label: Initial tone 1 frequency f1 (Hz)
+  dtype: float
+  default: '1320'
+- id: initial_f2
+  label: Initial tone 2 frequency f2 (Hz)
+  dtype: float
+  default: '2480'
+- id: initial_covariance
+  label: Initial K (frequency coefficient covariance)
+  dtype: raw
+  default: '[[0.12**2, 0], [0, 0.12**2]]'
+- id: frequency_bounds
+  label: Tone 1 and tone 2 search bands (Hz)
+  dtype: raw
+  default: '[[500, 1950], [2050, 3800]]'
+  category: Frequency Grid
+- id: grid_points
+  label: Grid points per tone
+  dtype: int
+  default: '65'
+  category: Frequency Grid
+- id: refine_at
+  label: Refinement sample indices (1-based)
+  dtype: raw
+  default: '[270, 540, 1080, 1620]'
+  category: Frequency Grid
+
 templates:
   imports: from gnuradio import adaptivefsk
-  make: adaptivefsk.adaptive_fsk_ff()
+  make: |-
+    adaptivefsk.adaptive_fsk_ff(adaptivefsk.detector_config(
+        sample_rate=${sample_rate},
+        transition_matrix=${transition_matrix},
+        noise_std=${noise_std},
+        initial_f1=${initial_f1},
+        initial_f2=${initial_f2},
+        initial_covariance=${initial_covariance},
+        frequency_bounds=${frequency_bounds},
+        grid_points=${grid_points},
+        refine_at=${refine_at}))
 
 inputs:
 - domain: stream
+  label: Observed signal
   dtype: float
 
 outputs:
 - domain: stream
+  label: Filtered signal
+  dtype: float
+- domain: stream
+  label: Tone 1 posterior (bit 1)
+  dtype: float
+- domain: stream
+  label: Tone 2 posterior (bit 0)
+  dtype: float
+- domain: stream
+  label: Silence posterior
+  dtype: float
+- domain: stream
+  label: Detected state level
+  dtype: float
+- domain: stream
+  label: Estimated f1 (Hz)
+  dtype: float
+- domain: stream
+  label: Estimated f2 (Hz)
+  dtype: float
+- domain: stream
+  label: Observed signal
   dtype: float
 
 documentation: |
-  Copies each float sample to the output. This milestone provides the stream
-  interface for a future adaptive FSK detector.
+  The transition matrix orders modes as tone 1 (bit 1), tone 2 (bit 0), silence.
+  Each row gives probabilities from the previous mode to the current mode.
+  Detected levels are +1, -1, and 0, respectively.
+
+  Initial frequencies in Hz become the recurrence coefficients a1 and a2
+  using a = 2*cos(2*pi*f/sample_rate). K is their initial 2x2 covariance.
+  Noise variance is the square of the supplied standard deviation.
+  Enter [] for refinement indices to use a fixed frequency grid.
+
+  The eight outputs share the input sample clock. Connect unused outputs to
+  a Null Sink. Stop and restart the flowgraph to apply configuration changes.
 
 file_format: 1

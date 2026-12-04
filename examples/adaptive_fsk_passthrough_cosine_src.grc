@@ -19,7 +19,7 @@ options:
     run: 'True'
     run_command: '{python} -u {filename}'
     thread_safe_setters: ''
-    title: Not titled yet
+    title: Adaptive FSK Observed Cosine
   states:
     bus_sink: false
     bus_source: false
@@ -49,6 +49,7 @@ blocks:
     comment: ''
     maxoutbuf: '0'
     minoutbuf: '0'
+    sample_rate: samp_rate
   states:
     bus_sink: false
     bus_source: false
@@ -198,8 +199,24 @@ blocks:
     rotation: 0
     state: enabled
 
+- name: unused_estimates
+  id: blocks_null_sink
+  parameters:
+    type: float
+    num_inputs: '7'
+  states:
+    coordinate: [920, 480]
+    state: enabled
+
 connections:
-- [adaptivefsk_adaptive_fsk_ff_0, '0', qtgui_time_sink_x_0, '0']
+- [adaptivefsk_adaptive_fsk_ff_0, '7', qtgui_time_sink_x_0, '0']
+- [adaptivefsk_adaptive_fsk_ff_0, '0', unused_estimates, '0']
+- [adaptivefsk_adaptive_fsk_ff_0, '1', unused_estimates, '1']
+- [adaptivefsk_adaptive_fsk_ff_0, '2', unused_estimates, '2']
+- [adaptivefsk_adaptive_fsk_ff_0, '3', unused_estimates, '3']
+- [adaptivefsk_adaptive_fsk_ff_0, '4', unused_estimates, '4']
+- [adaptivefsk_adaptive_fsk_ff_0, '5', unused_estimates, '5']
+- [adaptivefsk_adaptive_fsk_ff_0, '6', unused_estimates, '6']
 - [analog_sig_source_x_0, '0', blocks_throttle2_0, '0']
 - [blocks_throttle2_0, '0', adaptivefsk_adaptive_fsk_ff_0, '0']
 

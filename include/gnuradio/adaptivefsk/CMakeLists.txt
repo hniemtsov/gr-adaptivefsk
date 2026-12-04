@@ -10,4 +10,5 @@
 # Install public header files
 ########################################################################
 install(FILES api.h
+    adaptive_fsk_detector.h
     adaptive_fsk_ff.h DESTINATION "${GR_INCLUDE_DIR}")

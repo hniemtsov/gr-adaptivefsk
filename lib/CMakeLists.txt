@@ -12,6 +12,7 @@
 include(GNUInstallDirs)
 
 list(APPEND adaptivefsk_sources
+    adaptive_fsk_detector.cc
     adaptive_fsk_ff_impl.cc)
 
 set(adaptivefsk_sources

@@ -26,8 +26,8 @@ gr_python_install(FILES __init__.py DESTINATION ${GR_PYTHON_DIR}/gnuradio/adapti
 ########################################################################
 # Handle the unit tests
 ########################################################################
-add_test(NAME qa_adaptive_fsk_ff
-    COMMAND "${PYTHON_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/qa_adaptive_fsk_ff.py")
-set_tests_properties(qa_adaptive_fsk_ff PROPERTIES
-    ENVIRONMENT "ADAPTIVEFSK_TEST_PACKAGE_DIR=${adaptivefsk_test_package_dir}"
-    TIMEOUT 30)
+include(GrTest)
+set(GR_TEST_LIBRARY_DIRS "${PROJECT_BINARY_DIR}/lib")
+set(GR_TEST_ENVIRONS "ADAPTIVEFSK_TEST_PACKAGE_DIR=${adaptivefsk_test_package_dir}")
+gr_add_test(qa_adaptive_fsk_ff ${QA_PYTHON_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/qa_adaptive_fsk_ff.py)
+set_tests_properties(qa_adaptive_fsk_ff PROPERTIES TIMEOUT 120)
