@@ -80,6 +80,28 @@ optimization so GDB can stop on individual source lines.
 6. Find the `libgnuradio-adaptivefsk` row. Confirm the path begins with
    `/home/gnem/dev/gr-adaptivefsk/build/lib/`.
 
+### Use Python and C++ breakpoints in the same run
+
+Enable the **Python Debugger** extension (`ms-python.debugpy`) and keep the
+CMake build variant set to **Debug**. The mixed launch uses the extension's
+bundled `debugpy` and the same build-tree binding as the native launch.
+
+1. Click the editor gutter on the `self.check_passthrough((0.0, ...))` line in
+   `test_known_samples()` in `python/adaptivefsk/qa_adaptive_fsk_ff.py`. In
+   `lib/adaptive_fsk_ff_impl.cc`, click the gutter on the `std::copy_n` line
+   inside `work()`.
+2. In **Run and Debug**, launch **Debug Python and C++ QA (start GDB)**. The
+   build task runs first. Wait for
+   `Waiting for the Python debugger on 127.0.0.1:5678` in the Terminal.
+3. Select **Debug Python and C++ QA (attach Python)** in the same dropdown
+   and click its green start button while the GDB session is running.
+4. At the Python breakpoint, continue the Python session. The QA script starts
+   the flowgraph and GDB stops at the C++ breakpoint.
+5. With the GDB session selected in **Call Stack**, run
+   `-exec info sharedlibrary` in the **Debug Console**. Confirm
+   `libgnuradio-adaptivefsk` is loaded from this project's `build/lib/`.
+   Continue GDB to let the test finish.
+
 ## Try the example in GNU Radio Companion
 
 Launch Companion from the sourced shell and open the example.
