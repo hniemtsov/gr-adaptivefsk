@@ -1,0 +1,17 @@
+[
+  {
+    "name": "GNU Radio development (GCC)",
+    "compilers": {
+      "C": "/usr/bin/cc",
+      "CXX": "/usr/bin/c++"
+    },
+    "environmentSetupScript": "/home/gnem/gnuradio/dev-env.sh",
+    "preferredGenerator": {
+      "name": "Unix Makefiles"
+    },
+    "cmakeSettings": {
+      "Gnuradio_DIR": "/home/gnem/gnuradio/install/lib/cmake/gnuradio",
+      "CMAKE_INSTALL_PREFIX": "/home/gnem/gnuradio/install"
+    }
+  }
+]

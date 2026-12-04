@@ -24,6 +24,9 @@ endif(NOT adaptivefsk_sources)
 
 add_library(gnuradio-adaptivefsk SHARED ${adaptivefsk_sources})
 target_link_libraries(gnuradio-adaptivefsk PUBLIC gnuradio::gnuradio-runtime)
+# GNU Radio's GrCompilerSettings can add -O2 to Debug. Preserve source breakpoints.
+target_compile_options(gnuradio-adaptivefsk PRIVATE
+    "$<$<AND:$<CONFIG:Debug>,$<CXX_COMPILER_ID:GNU,Clang,AppleClang>>:-O0>")
 target_include_directories(
     gnuradio-adaptivefsk
     PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>

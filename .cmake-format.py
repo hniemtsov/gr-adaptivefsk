@@ -25,7 +25,8 @@ class _clang_format_options:
 
 _clang_format = _clang_format_options()
 
-with section("parse"):
+# cmake-format supplies section() when it loads this configuration.
+with section("parse"):  # pyright: ignore[reportUndefinedVariable]
     additional_commands = {
         'gr_python_install': {
             'flags': [],
@@ -37,11 +38,11 @@ with section("parse"):
         },
     }
 
-with section("markup"):
+with section("markup"):  # pyright: ignore[reportUndefinedVariable]
     first_comment_is_literal = True
     enable_markup = False
 
-with section("format"):
+with section("format"):  # pyright: ignore[reportUndefinedVariable]
     disable = False
     line_width = int(_clang_format["ColumnLimit"])
     tab_size = int(_clang_format["IndentWidth"])
@@ -56,7 +57,7 @@ with section("format"):
     command_case = 'canonical'
     keyword_case = 'upper'
 
-with section("lint"):
+with section("lint"):  # pyright: ignore[reportUndefinedVariable]
     max_arguments = 6
     max_localvars = 20
     max_statements = 75

@@ -1,0 +1,8 @@
+{
+  "python.analysis.extraPaths": [
+    "/home/gnem/gnuradio/install/lib/python3.12/site-packages"
+  ],
+  "cmake.useCMakePresets": "never",
+  "cmake.buildDirectory": "${workspaceFolder}/build",
+  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
+}

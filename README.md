@@ -34,7 +34,7 @@ cmake -S . -B build \
   -DCMAKE_INSTALL_PREFIX="$GR_PREFIX" \
   -DGnuradio_DIR="$GR_PREFIX/lib/cmake/gnuradio"
 cmake --build build --parallel
-ctest --test-dir build --output-on-failure
+LD_LIBRARY_PATH="$PWD/build/lib:$LD_LIBRARY_PATH" ctest --test-dir build --output-on-failure
 cmake --install build
 ```
 
@@ -49,6 +49,36 @@ sourced shell.
 python3 -c 'from gnuradio import adaptivefsk; print(adaptivefsk.__file__); print(adaptivefsk.adaptive_fsk_ff())'
 ls "$GR_PREFIX/share/gnuradio/grc/blocks/adaptivefsk_adaptive_fsk_ff.block.yml"
 ```
+
+## Build and debug in VS Code
+
+Open this repository folder in VS Code with the **CMake Tools** and **C/C++**
+extensions enabled. The project kit sources `/home/gnem/gnuradio/dev-env.sh`,
+uses the existing GCC toolchain and Unix Makefiles, and selects the custom GNU
+Radio installation. **Debug** and **RelWithDebInfo** share `build/`. Changing
+variants reconfigures that directory. **Debug** builds the block without
+optimization so GDB can stop on individual source lines.
+
+1. Run **CMake: Select a Kit** and choose **GNU Radio development (GCC)**.
+   Run **CMake: Select Variant** and choose **Debug** for breakpoints. Choose
+   **RelWithDebInfo** when you want an optimized build with debug symbols.
+2. Run **CMake: Configure**, then **CMake: Set Build Target** and choose
+   `adaptivefsk_python` or `all`. Run **CMake: Build**.
+3. In `lib/adaptive_fsk_ff_impl.cc`, set a breakpoint on the
+   `std::copy_n(in, noutput_items, out);` line inside
+   `adaptive_fsk_ff_impl::work()`.
+4. In **Run and Debug**, select **Debug work() via Python QA** and press
+   **F5**. The launch builds the Python binding and its C++ library dependency,
+   then runs the QA script under GDB. It uses the same build-tree Python
+   package as CTest, so C++ edits only need a rebuild.
+5. Once execution pauses, enter this command in the **Debug Console**.
+
+   ```text
+   -exec info sharedlibrary
+   ```
+
+6. Find the `libgnuradio-adaptivefsk` row. Confirm the path begins with
+   `/home/gnem/dev/gr-adaptivefsk/build/lib/`.
 
 ## Try the example in GNU Radio Companion
 

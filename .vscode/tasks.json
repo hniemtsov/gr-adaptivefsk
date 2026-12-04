@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build Adaptive FSK Python bindings",
+      "type": "cmake",
+      "command": "build",
+      "targets": ["adaptivefsk_python"],
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    }
+  ]
+}

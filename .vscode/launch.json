@@ -1,0 +1,38 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug work() via Python QA",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "/usr/bin/python3",
+      "args": ["${workspaceFolder}/python/adaptivefsk/qa_adaptive_fsk_ff.py"],
+      "cwd": "${workspaceFolder}/build/python/adaptivefsk",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "externalConsole": false,
+      "preLaunchTask": "Build Adaptive FSK Python bindings",
+      "environment": [
+        {
+          "name": "ADAPTIVEFSK_TEST_PACKAGE_DIR",
+          "value": "${workspaceFolder}/build/test_modules/gnuradio"
+        },
+        {
+          "name": "PYTHONPATH",
+          "value": "/home/gnem/gnuradio/install/lib/python3.12/site-packages"
+        },
+        {
+          "name": "LD_LIBRARY_PATH",
+          "value": "${workspaceFolder}/build/lib:/home/gnem/gnuradio/install/lib:/home/gnem/deps/qwt-install/lib"
+        }
+      ],
+      "setupCommands": [
+        {
+          "description": "Allow breakpoints in shared libraries before they load",
+          "text": "-gdb-set breakpoint pending on",
+          "ignoreFailures": false
+        }
+      ]
+    }
+  ]
+}
