@@ -8,7 +8,7 @@ import sys
 
 
 def main():
-    qa_script, port = sys.argv[1:]
+    qa_script, port, *qa_args = sys.argv[1:]
     extension_dir = subprocess.check_output(
         ["/usr/bin/code", "--locate-extension", "ms-python.debugpy"],
         text=True,
@@ -28,7 +28,7 @@ def main():
     debugpy.wait_for_client()
 
     # Give QA the same argument list and script directory as a direct invocation.
-    sys.argv[:] = [qa_script]
+    sys.argv[:] = [qa_script, *qa_args]
     sys.path[0] = str(Path(qa_script).parent)
     runpy.run_path(qa_script, run_name="__main__")
 

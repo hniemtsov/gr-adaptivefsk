@@ -158,9 +158,12 @@ optimization so GDB can stop on individual source lines.
 Enable the **Python Debugger** extension (`ms-python.debugpy`) and keep the
 CMake build variant set to **Debug**. The mixed launch uses the extension's
 bundled `debugpy` and the same build-tree binding as the native launch.
+It runs `TestAdaptiveFskFf.test_refinement_and_reset`. Change the test name
+after the port in `.vscode/launch.json` to select a different test, or remove
+that argument to run the suite.
 
-1. Click the editor gutter on the `actual = self.run_detector(samples)` line in
-   `test_known_samples()` in `python/adaptivefsk/qa_adaptive_fsk_ff.py`. In
+1. Click the editor gutter on the `config = detector_config(...)` line in
+   `test_refinement_and_reset()` in `python/adaptivefsk/qa_adaptive_fsk_ff.py`. In
    `lib/adaptive_fsk_ff_impl.cc`, click the gutter on the `d_detector.update(in[i])` line
    inside `work()`.
 2. In **Run and Debug**, launch **Debug Python and C++ QA (start GDB)**. The
