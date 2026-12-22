@@ -28,9 +28,9 @@ double normal_logpdf(double value, double mean, double variance)
     const double delta = value - mean;
     return -0.5 * (std::log(2.0 * pi * variance) + delta * delta / variance);
 }
-
+// analog of np.logaddexp from numpy
 double log_add(double first, double second)
-{
+{ 
     const double maximum = std::max(first, second);
     if (maximum == log_zero)
         return log_zero;
@@ -59,7 +59,7 @@ adaptive_fsk_detector::adaptive_fsk_detector(detector_config config)
     if (d_config.noise_std <= 0.0 || d_noise_variance <= 0.0 ||
         !std::isfinite(d_noise_variance))
         throw std::invalid_argument("Noise standard deviation must give a positive, finite variance");
-
+////-Begin:
     const auto& transition = d_config.transition_matrix;
     if (transition.size() != 3)
         throw std::invalid_argument("Transition matrix must have three rows");
@@ -77,7 +77,7 @@ adaptive_fsk_detector::adaptive_fsk_detector(detector_config config)
         if (std::abs(std::accumulate(row.begin(), row.end(), 0.0) - 1.0) > 1e-12)
             throw std::invalid_argument("Each transition matrix row must sum to one");
     }
-
+////-End
     const auto& covariance = d_config.initial_covariance;
     if (covariance.size() != 2 || covariance[0].size() != 2 ||
         covariance[1].size() != 2)
@@ -182,20 +182,20 @@ adaptive_fsk_detector::observation_update
 adaptive_fsk_detector::observe(const gaussian_state& prior, double observation) const
 {
     const auto [m0, m1] = prior.mean;
-    const auto [p00, p01, p11] = prior.covariance;
-    const double innovation = observation - m0;
-    const double variance = d_noise_variance + p00;
+    const auto [p00, p01, p11] = prior.covariance;  // P-
+    const double innovation = observation - m0;     // epsilon from eq. (27)
+    const double variance = d_noise_variance + p00; // S=R+HPH' from eq. (27)
     if (variance <= 0.0 || !std::isfinite(variance))
         throw std::runtime_error("Invalid innovation covariance");
     const double k0 = p00 / variance;
     const double k1 = p01 / variance;
     const double h0 = 1.0 - k0;
     // Joseph covariance update with H = (1, 0).
-    return { { { m0 + k0 * innovation, m1 + k1 * innovation },
-               { h0 * h0 * p00 + k0 * k0 * d_noise_variance,
+    return { { { m0 + k0 * innovation, m1 + k1 * innovation }, // Z+ from eq. (29)
+               { h0 * h0 * p00 + k0 * k0 * d_noise_variance,   // P+
                  h0 * (p01 - k1 * p00) + k0 * k1 * d_noise_variance,
                  p11 - 2.0 * k1 * p01 + k1 * k1 * p00 + k1 * k1 * d_noise_variance } },
-             normal_logpdf(observation, m0, variance) };
+             normal_logpdf(observation, m0, variance) }; // ell(a) from eq. (27)
 }
 
 void adaptive_fsk_detector::update_grid(double observation)
@@ -209,14 +209,14 @@ void adaptive_fsk_detector::update_grid(double observation)
             const double a = point.a[tone];
             const auto [m0, m1] = state.mean;
             const auto [p00, p01, p11] = state.covariance;
-            const auto continuation = observe(
+            const auto continuation = observe( // eq. (23)
                 { { a * m0 - m1, m0 }, { a * a * p00 - 2.0 * a * p01 + p11,
                                           a * p00 - p01, p00 } },
                 observation);
 
             const std::size_t other = 1 - tone;
             const double log_c = point.log_alpha[tone] + d_log_transition[tone][tone] +
-                                 continuation.log_likelihood;
+                                 continuation.log_likelihood; // eq. (33) 
             const double log_n = log_add(point.log_alpha[other] +
                                              d_log_transition[other][tone],
                                          point.log_alpha[2] + d_log_transition[2][tone]) +

@@ -1,169 +1,553 @@
 options:
   parameters:
+    author: None
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: None
     description: Estimate two FSK tones and silence from a reproducible noisy signal.
+    gen_cmake: 'On'
+    gen_linking: dynamic
     generate_options: qt_gui
+    hier_block_src_path: None
     id: adaptive_fsk_detector_example
+    max_nouts: '0'
     output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
     title: Adaptive FSK Detector
-    window_size: (1200,800)
+    window_size: (1000,1000)
   states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
     coordinate: [16, 16]
+    rotation: 0
     state: enabled
 
 blocks:
-- name: samp_rate
-  id: variable
-  parameters:
-    value: '10000'
-  states:
-    coordinate: [232, 16]
-    state: enabled
 - name: noise_std
   id: variable
   parameters:
+    comment: ''
     value: '0.10'
   states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
     coordinate: [344, 16]
+    rotation: 0
     state: enabled
-- name: scenario
-  id: epy_module
+- name: samp_rate
+  id: variable
   parameters:
-    source_code: |
-      import numpy as np
-
-
-      def samples(sample_rate, noise_std):
-          """Generate the reference near90 two-tone and silence scenario."""
-          rng = np.random.default_rng(20261128)
-          tones = (1200.0, 2600.0)
-          parts = []
-          previous = None
-          for segment in range(24):
-              mode = segment if segment < 3 else int(
-                  rng.choice([candidate for candidate in range(3) if candidate != previous])
-              )
-              length = int(rng.integers(75, 106))
-              if mode < 2:
-                  phase = rng.uniform(0, 2 * np.pi)
-                  omega = 2 * np.pi * tones[mode] / sample_rate
-                  parts.append(np.cos(phase + omega * np.arange(length)))
-              else:
-                  parts.append(np.zeros(length))
-              previous = mode
-
-          clean = np.concatenate(parts)
-          random_noise = np.random.default_rng(20261129).standard_normal(len(clean))
-          return (clean + noise_std * random_noise).astype(np.float32).tolist()
+    comment: ''
+    value: '10000'
   states:
-    coordinate: [464, 16]
-    state: enabled
-- name: observed_source
-  id: blocks_vector_source_x
-  parameters:
-    type: float
-    vector: scenario.samples(samp_rate, noise_std)
-    repeat: 'True'
-  states:
-    coordinate: [16, 208]
-    state: enabled
-- name: throttle
-  id: blocks_throttle2
-  parameters:
-    type: float
-    samples_per_second: samp_rate
-  states:
-    coordinate: [224, 216]
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [232, 16]
+    rotation: 0
     state: enabled
 - name: detector
   id: adaptivefsk_adaptive_fsk_ff
   parameters:
-    sample_rate: samp_rate
-    noise_std: noise_std
+    affinity: ''
+    alias: ''
+    comment: ''
+    frequency_bounds: '[[500, 1950], [2050, 3800]]'
     grid_points: '33'
+    initial_covariance: '[[0.12**2, 0], [0, 0.12**2]]'
+    initial_f1: '1320'
+    initial_f2: '2480'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    noise_std: noise_std
+    refine_at: '[270, 540, 1080, 1620]'
+    sample_rate: samp_rate
+    transition_matrix: '[[89/90, 1/180, 1/180], [1/180, 89/90, 1/180], [1/180, 1/180,
+      89/90]]'
   states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
     coordinate: [416, 176]
-    state: enabled
-- name: signal
-  id: qtgui_time_sink_x
-  parameters:
-    type: float
-    name: Observed and filtered signals
-    srate: samp_rate
-    size: '1024'
-    nconnections: '2'
-    gui_hint: 0,0,1,1
-    label1: Observed signal
-    label2: Filtered signal
-    ymin: '-1.5'
-    ymax: '1.5'
-  states:
-    coordinate: [736, 112]
-    state: enabled
-- name: posterior
-  id: qtgui_time_sink_x
-  parameters:
-    type: float
-    name: Posterior mode probabilities
-    srate: samp_rate
-    size: '1024'
-    nconnections: '3'
-    gui_hint: 0,1,1,1
-    label1: Tone 1 (bit 1)
-    label2: Tone 2 (bit 0)
-    label3: Silence
-    ylabel: Probability
-    ymin: '-0.05'
-    ymax: '1.05'
-  states:
-    coordinate: [736, 224]
-    state: enabled
-- name: state_level
-  id: qtgui_time_sink_x
-  parameters:
-    type: float
-    name: Detected state
-    srate: samp_rate
-    size: '1024'
-    nconnections: '1'
-    gui_hint: 1,0,1,1
-    label1: Bit 1 (+1), silence (0), bit 0 (-1)
-    ylabel: State level
-    ymin: '-1.2'
-    ymax: '1.2'
-  states:
-    coordinate: [736, 344]
+    rotation: 0
     state: enabled
 - name: frequency
   id: qtgui_time_sink_x
   parameters:
-    type: float
-    name: Estimated tone frequencies
-    srate: samp_rate
-    size: '1024'
-    nconnections: '2'
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'True'
+    grid: 'False'
     gui_hint: 1,1,1,1
     label1: Tone 1 f1
+    label10: Signal 10
     label2: Tone 2 f2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: Estimated tone frequencies
+    nconnections: '2'
+    size: '128'
+    srate: samp_rate
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: float
+    update_time: '0.010'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
     ylabel: Frequency
-    yunit: Hz
-    ymin: '0'
     ymax: '4000'
+    ymin: '0'
+    yunit: Hz
   states:
-    coordinate: [736, 456]
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1040, 424.0]
+    rotation: 0
+    state: enabled
+- name: observed_source
+  id: blocks_vector_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    repeat: 'True'
+    tags: '[]'
+    type: float
+    vector: scenario.samples(samp_rate, noise_std)
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [16, 208]
+    rotation: 0
+    state: enabled
+- name: posterior
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'True'
+    grid: 'False'
+    gui_hint: 0,1,1,1
+    label1: Tone 1 (bit 1)
+    label10: Signal 10
+    label2: Tone 2 (bit 0)
+    label3: Silence
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: Posterior mode probabilities
+    nconnections: '3'
+    size: '1024'
+    srate: samp_rate
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: float
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Probability
+    ymax: '1.05'
+    ymin: '-0.05'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1056, 208.0]
+    rotation: 0
+    state: enabled
+- name: scenario
+  id: epy_module
+  parameters:
+    alias: ''
+    comment: ''
+    source_code: "import numpy as np\n\n\ndef samples(sample_rate, noise_std):\n \
+      \   \"\"\"Generate the reference near90 two-tone and silence scenario.\"\"\"\
+      \n    rng = np.random.default_rng(20261128)\n    tones = (1200.0, 2600.0)\n\
+      \    parts = []\n    previous = None\n    for segment in range(24):\n      \
+      \  mode = segment if segment < 3 else int(\n            rng.choice([candidate\
+      \ for candidate in range(3) if candidate != previous])\n        )\n        length\
+      \ = int(rng.integers(75, 106))\n        if mode < 2:\n            phase = rng.uniform(0,\
+      \ 2 * np.pi)\n            omega = 2 * np.pi * tones[mode] / sample_rate\n  \
+      \          parts.append(np.cos(phase + omega * np.arange(length)))\n       \
+      \ else:\n            parts.append(np.zeros(length))\n        previous = mode\n\
+      \n    clean = np.concatenate(parts)\n    random_noise = np.random.default_rng(20261129).standard_normal(len(clean))\n\
+      \    return (clean + noise_std * random_noise).astype(np.float32).tolist()\n"
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [464, 16]
+    rotation: 0
+    state: enabled
+- name: signals
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'True'
+    grid: 'False'
+    gui_hint: 0,0,1,1
+    label1: Observed signal
+    label10: Signal 10
+    label2: Filtered signal
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: Observed and filtered signals
+    nconnections: '2'
+    size: '1024'
+    srate: samp_rate
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: float
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Amplitude
+    ymax: '1.5'
+    ymin: '-1.5'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1040, 96.0]
+    rotation: 0
+    state: enabled
+- name: state_level
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'True'
+    grid: 'False'
+    gui_hint: 1,0,1,1
+    label1: Bit 1 (+1), silence (0), bit 0 (-1)
+    label10: Signal 10
+    label2: Signal 2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: Detected state
+    nconnections: '1'
+    size: '1024'
+    srate: samp_rate
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: float
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: State level
+    ymax: '1.2'
+    ymin: '-1.2'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1104, 312.0]
+    rotation: 0
+    state: enabled
+- name: throttle
+  id: blocks_throttle2
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    ignoretag: 'True'
+    limit: auto
+    maximum: '0.1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samples_per_second: samp_rate
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [224, 216]
+    rotation: 0
     state: enabled
 
 connections:
-- [observed_source, '0', throttle, '0']
-- [throttle, '0', detector, '0']
-- [detector, '7', signal, '0']
-- [detector, '0', signal, '1']
+- [detector, '0', signals, '1']
 - [detector, '1', posterior, '0']
 - [detector, '2', posterior, '1']
 - [detector, '3', posterior, '2']
 - [detector, '4', state_level, '0']
 - [detector, '5', frequency, '0']
 - [detector, '6', frequency, '1']
+- [detector, '7', signals, '0']
+- [observed_source, '0', throttle, '0']
+- [throttle, '0', detector, '0']
 
 metadata:
   file_format: 1
-  grc_version: v3.11.0.0git-1181-g5358e35e
+  grc_version: 3.10.9.2
