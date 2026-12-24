@@ -200,7 +200,7 @@ adaptive_fsk_detector::observe(const gaussian_state& prior, double observation) 
 
 void adaptive_fsk_detector::update_grid(double observation)
 {
-    const auto restart = observe(reset_prior, observation);
+    const auto restart = observe(reset_prior, observation); // ell_New
     const double log_silence = normal_logpdf(observation, 0.0, d_noise_variance);
     for (auto& point : d_grid) {
         std::array<double, 3> log_mass;
@@ -212,7 +212,7 @@ void adaptive_fsk_detector::update_grid(double observation)
             const auto continuation = observe( // eq. (23)
                 { { a * m0 - m1, m0 }, { a * a * p00 - 2.0 * a * p01 + p11,
                                           a * p00 - p01, p00 } },
-                observation);
+                observation); // ell_Cont
 
             const std::size_t other = 1 - tone;
             const double log_c = point.log_alpha[tone] + d_log_transition[tone][tone] +
@@ -221,7 +221,7 @@ void adaptive_fsk_detector::update_grid(double observation)
                                              d_log_transition[other][tone],
                                          point.log_alpha[2] + d_log_transition[2][tone]) +
                                  restart.log_likelihood;
-            log_mass[tone] = log_add(log_c, log_n);
+            log_mass[tone] = log_add(log_c, log_n); // U(a) from eq. (33)
             if (!std::isfinite(log_mass[tone])) {
                 state = reset_prior;
                 continue;
@@ -234,20 +234,20 @@ void adaptive_fsk_detector::update_grid(double observation)
             const double dm1 = mc[1] - mn[1];
             const std::array<double, 3> between{ dm0 * dm0, dm0 * dm1, dm1 * dm1 };
             for (std::size_t i = 0; i < state.mean.size(); ++i)
-                state.mean[i] = bc * mc[i] + bn * mn[i];
+                state.mean[i] = bc * mc[i] + bn * mn[i]; // eq. (35) so it is mean of mixture
             for (std::size_t i = 0; i < state.covariance.size(); ++i)
                 state.covariance[i] = bc * continuation.state.covariance[i] +
                                       bn * restart.state.covariance[i] +
-                                      (bc * bn) * between[i];
+                                      (bc * bn) * between[i]; // eq. (35) so it is cov of mixture
         }
-
+        // U_3(a) eq. (33)
         log_mass[2] = log_silence + log_sum({ point.log_alpha[0] + d_log_transition[0][2],
                                             point.log_alpha[1] + d_log_transition[1][2],
-                                            point.log_alpha[2] + d_log_transition[2][2] });
-        const double log_likelihood = log_sum(log_mass);
+                                            point.log_alpha[2] + d_log_transition[2][2] }); 
+        const double log_likelihood = log_sum(log_mass); // D(a) eq. (33)
         for (std::size_t mode = 0; mode < 3; ++mode)
-            point.log_alpha[mode] = log_mass[mode] - log_likelihood;
-        point.log_weight += log_likelihood;
+            point.log_alpha[mode] = log_mass[mode] - log_likelihood; // eq. (33): U(a)/D(a)
+        point.log_weight += log_likelihood; // eq.(36) or eq just before eq.(33) 
     }
     normalize_weights();
 }
@@ -329,22 +329,23 @@ detector_estimate adaptive_fsk_detector::estimate() const
     detector_estimate result;
     double signal_second = 0.0;
     for (const auto& point : d_grid) {
-        const double weight = std::exp(point.log_weight);
+        const double weight = std::exp(point.log_weight); // W_m(a)
         for (std::size_t tone = 0; tone < 2; ++tone) {
-            const double joint_mode = weight * std::exp(point.log_alpha[tone]);
-            const double mean = point.tone[tone].mean[0];
-            result.mode_probability[tone] += joint_mode;
-            result.a_mean[tone] += weight * point.a[tone];
-            result.signal += joint_mode * mean;
-            signal_second += joint_mode * (point.tone[tone].covariance[0] + mean * mean);
+            const double joint_mode = weight * std::exp(point.log_alpha[tone]); // last in eq. (31): W_m(theta, a) = W_m(a)*P(theta|a)
+            const double mean = point.tone[tone].mean[0]; // H*Z = m0
+            result.mode_probability[tone] += joint_mode;  // eq. (48): eliminates "a" from joint mode to get probability of mode only
+            result.a_mean[tone] += weight * point.a[tone]; // used in eq.(50) 
+            result.signal += joint_mode * mean;             // eq. (B.3)
+            signal_second += joint_mode * (point.tone[tone].covariance[0] + mean * mean); // eq. (B.3)
         }
-        result.mode_probability[2] += weight * std::exp(point.log_alpha[2]);
+        result.mode_probability[2] += weight * std::exp(point.log_alpha[2]); // eq.(49) silent probability
     }
 
     for (std::size_t tone = 0; tone < 2; ++tone) {
         const double a_half = std::clamp(result.a_mean[tone] / 2.0, -1.0, 1.0);
-        result.frequency[tone] = d_config.sample_rate * std::acos(a_half) / (2.0 * pi);
+        result.frequency[tone] = d_config.sample_rate * std::acos(a_half) / (2.0 * pi); //eq. (50)
     }
+///--Begin: optional but used in qa scripts to verify    
     std::array<double, 2> frequency_variance{};
     for (const auto& point : d_grid) {
         const double weight = std::exp(point.log_weight);
@@ -362,7 +363,7 @@ detector_estimate adaptive_fsk_detector::estimate() const
     for (std::size_t tone = 0; tone < 2; ++tone)
         result.frequency_std[tone] = std::sqrt(frequency_variance[tone]);
     result.signal_std = std::sqrt(std::max(0.0, signal_second - result.signal * result.signal));
-
+///--End
     constexpr std::array<double, 3> levels{ 1.0, -1.0, 0.0 };
     const auto& mode = result.mode_probability;
     result.state_level = levels[static_cast<std::size_t>(
