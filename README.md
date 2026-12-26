@@ -49,8 +49,11 @@ Connect every output, using a Null Sink for any streams you do not display.
 ## Algorithm correspondence
 
 The detector in `lib/adaptive_fsk_detector.cc` implements the joint frequency
-grid from `~/dev/pyimp/2fsk/adaptive_fsk.py` and the two Gaussian branches
-described in `~/Downloads/adaptive_signal_recognition_gaussian_reset(1).md`.
+grid from `~/dev/pyimp/2fsk/adaptive_fsk.py`. The
+[English theory notes](docs/adaptive_signal_recognition_gaussian_reset.md)
+describe the two Gaussian branches and the
+[grid-based signal moments](docs/adaptive_signal_recognition_gaussian_reset.md#grid-based-signal-moments)
+used to estimate the filtered signal and its uncertainty.
 
 | Python reference | C++ detector |
 | --- | --- |

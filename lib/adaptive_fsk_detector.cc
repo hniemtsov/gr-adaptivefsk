@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+// Equation references are in docs/adaptive_signal_recognition_gaussian_reset.md.
+
 #include <gnuradio/adaptivefsk/adaptive_fsk_detector.h>
 #include <algorithm>
 #include <cmath>
@@ -247,7 +249,7 @@ void adaptive_fsk_detector::update_grid(double observation)
         const double log_likelihood = log_sum(log_mass); // D(a) eq. (33)
         for (std::size_t mode = 0; mode < 3; ++mode)
             point.log_alpha[mode] = log_mass[mode] - log_likelihood; // eq. (33): U(a)/D(a)
-        point.log_weight += log_likelihood; // eq.(36) or eq just before eq.(33) 
+        point.log_weight += log_likelihood; // numerator in eq. (36)
     }
     normalize_weights();
 }
@@ -338,7 +340,7 @@ detector_estimate adaptive_fsk_detector::estimate() const
             result.signal += joint_mode * mean;             // eq. (B.3)
             signal_second += joint_mode * (point.tone[tone].covariance[0] + mean * mean); // eq. (B.3)
         }
-        result.mode_probability[2] += weight * std::exp(point.log_alpha[2]); // eq.(49) silent probability
+        result.mode_probability[2] += weight * std::exp(point.log_alpha[2]); // eq. (48), silence
     }
 
     for (std::size_t tone = 0; tone < 2; ++tone) {
