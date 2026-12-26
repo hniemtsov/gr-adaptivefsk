@@ -5,7 +5,7 @@ tags:
   - sdr
   - fsk
 copyright_owner:
-  - Adaptive FSK contributors
+  - Hennadii Niemtsov
 license: GPL-3.0-or-later
 gr_supported_version:
   - '3.11'

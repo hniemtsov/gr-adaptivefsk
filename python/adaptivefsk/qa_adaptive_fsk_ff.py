@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 #
-# Copyright 2026 Adaptive FSK contributors.
+# Copyright 2026 Hennadii Niemtsov.
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
