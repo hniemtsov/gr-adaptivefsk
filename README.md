@@ -50,7 +50,7 @@ Connect every output, using a Null Sink for any streams you do not display.
 
 The detector in `lib/adaptive_fsk_detector.cc` implements the joint frequency
 grid from `~/dev/pyimp/2fsk/adaptive_fsk.py`. The
-[English theory notes](docs/adaptive_signal_recognition_gaussian_reset.md)
+[Theory notes](docs/adaptive_signal_recognition_gaussian_reset.md)
 describe the two Gaussian branches and the
 [grid-based signal moments](docs/adaptive_signal_recognition_gaussian_reset.md#grid-based-signal-moments)
 used to estimate the filtered signal and its uncertainty.
